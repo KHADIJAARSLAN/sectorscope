@@ -1,10 +1,12 @@
-from flask import Flask, render_template
-app = Flask(__name__)
+from flask import Flask, send_from_directory
 
-@app.route('/')
-def w209():
-    file='about9.jpg'
-    return render_template('w209.html',file=file)
+app = Flask(__name__, static_folder="static", static_url_path="")
 
-if __name__ == '__main__':
-    app.run()
+
+@app.route("/")
+def home():
+    return send_from_directory("static", "index.html")
+
+
+if __name__ == "__main__":
+    app.run(debug=True)

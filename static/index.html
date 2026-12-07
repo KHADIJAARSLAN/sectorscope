@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SectorScope — US Market Sector Explorer</title>
+<meta name="description" content="An interactive dashboard to compare US market sectors on risk, return, and risk-adjusted performance. W209 final project by Khadija Arslan.">
+<style>
+:root{--ink:#162033;--mut:#6b7685;--line:#e5eaf1;--card:#fff;--bg:#f4f7fb;--blue:#2f6fed;--grn:#15a06b;--red:#e0533d;--gold:#e0a92b;--navy:#0f1b30}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased;line-height:1.55}
+a{color:var(--blue);text-decoration:none}
+/* nav */
+nav{position:sticky;top:0;z-index:20;background:rgba(15,27,48,.96);backdrop-filter:blur(6px);color:#fff;display:flex;align-items:center;gap:4px;padding:0 18px;height:54px;flex-wrap:wrap}
+nav .brand{font-weight:800;font-size:15px;margin-right:auto}
+nav .brand span{color:#6ea0ff}
+nav a{color:#cdd8ea;font-size:13px;padding:7px 11px;border-radius:7px}
+nav a:hover{background:#1e2c45;color:#fff}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+section{padding:46px 0;border-bottom:1px solid var(--line)}
+.kicker{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--blue);margin-bottom:8px}
+h1{font-size:40px;line-height:1.08;letter-spacing:-.02em;margin-bottom:10px}
+h2{font-size:26px;letter-spacing:-.01em;margin-bottom:12px}
+h3{font-size:16px;margin-bottom:5px}
+p{margin-bottom:12px;max-width:70ch}
+.lead{font-size:18px;color:#36425a;max-width:66ch}
+.hero{background:linear-gradient(160deg,#0f1b30,#1a2b49);color:#fff;padding:60px 0 54px;border-bottom:none}
+.hero h1{color:#fff}.hero .lead{color:#b9c6dc}
+.hero .meta{margin-top:18px;font-size:14px;color:#9fb4d6}
+.hero .meta b{color:#fff}
+.pillrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}
+.pillrow a{background:#1e2c45;color:#cdd8ea;padding:9px 15px;border-radius:22px;font-size:13px;font-weight:600}
+.pillrow a.primary{background:var(--blue);color:#fff}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 18px}
+.card .n{display:inline-flex;width:30px;height:30px;border-radius:8px;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:15px;margin-bottom:8px}
+.muted{color:var(--mut);font-size:14px}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px;background:#e8f0ff;color:var(--blue);margin-bottom:6px}
+/* ===== dashboard ===== */
+.dash{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 10px 30px rgba(22,32,51,.07)}
+.dtop{background:var(--navy);color:#fff;display:flex;align-items:center;gap:12px;padding:0 18px;height:52px;flex-wrap:wrap}
+.dtop .logo{font-weight:800;font-size:15px}.dtop .logo span{color:#6ea0ff}
+.pills{margin-left:auto;display:flex;gap:7px;flex-wrap:wrap}
+.pill{background:#1e2c45;color:#cdd8ea;border:none;border-radius:20px;padding:6px 13px;font-size:12px;cursor:pointer;font-family:inherit}
+.pill.on{background:var(--blue);color:#fff;font-weight:600}
+.dbody{display:grid;grid-template-columns:210px 1fr 262px}
+.rail{padding:15px 14px;border-right:1px solid var(--line)}
+.rail h4{font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:var(--mut);margin:15px 0 7px}.rail h4:first-child{margin-top:0}
+.seg{display:flex;background:#eef2f7;border-radius:9px;padding:3px}
+.seg button{flex:1;border:none;background:none;font-family:inherit;font-size:11px;padding:7px 2px;border-radius:7px;color:var(--mut);cursor:pointer}
+.seg button.on{background:#fff;color:var(--ink);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.chk{display:flex;align-items:center;gap:8px;font-size:12px;padding:3px 0;cursor:pointer;user-select:none}
+.chk .box{width:14px;height:14px;border:1.5px solid #cbd4e0;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:9px;color:#fff;flex-shrink:0}
+.chk.on .box{background:var(--blue);border-color:var(--blue)}
+.chk .dot{width:10px;height:10px;border-radius:3px;flex-shrink:0}
+.chk.off{opacity:.42}
+.range{margin-top:4px}
+.range .lab{display:flex;justify-content:space-between;font-size:11px;color:var(--ink);font-weight:600;margin-bottom:6px}
+.slot{position:relative;height:26px}
+.slot input[type=range]{position:absolute;left:0;top:0;width:100%;margin:0;-webkit-appearance:none;background:none;pointer-events:none;height:26px}
+.slot input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;pointer-events:auto;width:15px;height:15px;border-radius:50%;background:#fff;border:3px solid var(--blue);cursor:pointer;margin-top:1px}
+.slot input[type=range]::-moz-range-thumb{pointer-events:auto;width:13px;height:13px;border-radius:50%;background:#fff;border:3px solid var(--blue);cursor:pointer}
+.slot .track{position:absolute;left:0;right:0;top:11px;height:4px;background:#dde5ef;border-radius:3px}
+.slot .fill{position:absolute;top:11px;height:4px;background:var(--blue);border-radius:3px}
+.main{padding:14px 16px;min-width:0}
+.ct{font-size:13.5px;font-weight:700}.cs{font-size:11px;color:var(--mut);margin-bottom:4px}
+.sizekey{font-size:11px;color:var(--mut);margin-top:8px;line-height:1.4;background:#f7f9fc;border:1px solid var(--line);border-radius:8px;padding:7px 10px}
+.sizekey b{color:var(--ink)}
+.block{margin-top:14px}
+.detail{padding:15px 15px;border-left:1px solid var(--line)}
+.kpi{display:flex;justify-content:space-between;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--line)}
+.kpi .l{font-size:12px;color:var(--mut)}.kpi .v{font-size:17px;font-weight:800}
+.row2{display:flex;justify-content:space-between;font-size:12px;padding:4px 0;border-bottom:1px dashed var(--line)}
+.ybar{display:flex;align-items:center;gap:6px;font-size:10.5px;margin:2px 0}
+.ybar .yr{width:30px;color:var(--mut);flex-shrink:0}
+.ybar .bwrap{flex:1;height:11px;background:#eef2f7;border-radius:3px;position:relative;overflow:visible}
+.ybar .bar{position:absolute;top:0;height:11px;border-radius:2px}
+.ybar .val{width:40px;text-align:right;font-weight:600}
+circle.node{cursor:pointer;transition:cx .55s cubic-bezier(.4,0,.2,1),cy .55s cubic-bezier(.4,0,.2,1),r .55s ease,opacity .15s}
+circle.node:hover{stroke:#162033;stroke-width:2}
+.playbtn{margin-top:11px;width:100%;background:var(--blue);color:#fff;border:none;border-radius:9px;padding:9px;font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+.playbtn.playing{background:var(--red)}
+.story{font-size:11px;color:var(--mut);margin-top:8px;min-height:30px;line-height:1.35}
+.story b{color:var(--ink)}
+.yearmark{font-weight:800;fill:#eaeff5}
+.scrub{margin-top:9px}
+.scrub input[type=range]{width:100%;-webkit-appearance:none;height:5px;border-radius:3px;background:#dde5ef;outline:none}
+.scrub input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid var(--blue);cursor:pointer}
+.scrub input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:#fff;border:3px solid var(--blue);cursor:pointer}
+.scrub .slab{display:flex;justify-content:space-between;font-size:11px;color:var(--mut);margin-top:4px}
+.scrub .slab b{color:var(--ink)}
+.divmeter{margin-top:10px;background:#f7f9fc;border:1px solid var(--line);border-radius:8px;padding:8px 11px;font-size:11px;color:var(--mut)}
+.divmeter .top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:5px}
+.divmeter b{color:var(--ink);font-size:14px}
+.divmeter .track{height:7px;background:#e7ecf3;border-radius:4px;overflow:hidden}
+.divmeter .fillc{height:7px;border-radius:4px;background:linear-gradient(90deg,#15a06b,#e0a92b,#e0533d)}
+text.slabel{paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
+.tip{position:fixed;pointer-events:none;background:#162033;color:#fff;font-size:11px;padding:6px 9px;border-radius:7px;opacity:0;transition:opacity .1s;z-index:40;white-space:nowrap}
+footer{padding:34px 0 50px;color:var(--mut);font-size:13px}
+.credit{font-size:12px;color:var(--mut);margin-top:8px}
+@media(max-width:900px){.dbody{grid-template-columns:1fr}.rail,.detail{border:none;border-top:1px solid var(--line)}.grid3,.grid2{grid-template-columns:1fr}h1{font-size:32px}}
+</style></head>
+<body>
+
+<nav>
+  <div class="brand">Sector<span>Scope</span></div>
+  <a href="#overview">Overview</a>
+  <a href="#explore">Explore</a>
+  <a href="#insights">Insights</a>
+  <a href="#process">Process</a>
+  <a href="#testing">Testing</a>
+  <a href="#about">About</a>
+</nav>
+
+<!-- HERO / OVERVIEW -->
+<header class="hero" id="overview"><div class="wrap">
+  <div class="kicker" style="color:#6ea0ff">W209 · Information Visualization · Final Project</div>
+  <h1>SectorScope</h1>
+  <p class="lead">An interactive dashboard that helps an everyday investor compare the 11 US market sectors on <b>return</b>, <b>risk</b>, and <b>risk-adjusted performance</b> — replacing dense price tables with a single view you can explore.</p>
+  <div class="meta"><b>By Khadija Arslan</b> &nbsp;·&nbsp; 11 S&amp;P 500 sector ETFs &nbsp;·&nbsp; daily prices, 2013–2024 &nbsp;·&nbsp; source: Yahoo Finance (yfinance)</div>
+  <div class="pillrow">
+    <a href="#explore" class="primary">Explore the dashboard ↓</a>
+    <a href="#testing">Usability results</a>
+    <a href="#about">About &amp; data</a>
+  </div>
+</div></header>
+
+<!-- GOALS / AUDIENCE -->
+<section><div class="wrap">
+  <div class="grid3">
+    <div class="card"><div class="n" style="background:var(--blue)">◎</div><h3>The goal</h3><p class="muted">Let a non-expert compare sectors on risk-adjusted terms — not just who returned the most, but who returned the most <i>for the risk taken</i> — and see how leadership shifts over time.</p></div>
+    <div class="card"><div class="n" style="background:var(--grn)">◍</div><h3>Intended audience</h3><p class="muted">Individual US retail investors, especially newer ones who find raw price tables and finance jargon intimidating.</p></div>
+    <div class="card"><div class="n" style="background:var(--gold)">▤</div><h3>The data</h3><p class="muted">11 SPDR sector ETFs (one per GICS sector), daily adjusted-close prices from Jan 2013 to Dec 2024 (~3,000 days each), pulled with the <code>yfinance</code> library.</p></div>
+  </div>
+</div></section>
+
+<!-- EXPLORE: THE DASHBOARD -->
+<section id="explore"><div class="wrap">
+  <div class="kicker">The visualization</div>
+  <h2>Explore the sectors</h2>
+  <p class="lead" style="margin-bottom:20px">Pick a time window or a stress period, size the bubbles by what you care about, and click any sector for its detail — everything recomputes from the daily data as you change the controls. Or press <b>▶ Play by year</b> to watch every sector drift across the risk-return space from 2013 to 2024, Gapminder-style.</p>
+
+  <div class="dash">
+    <div class="dtop">
+      <div class="logo">Sector<span>Scope</span> · US Market Sector Explorer</div>
+      <div class="pills" id="pills">
+        <button class="pill on" data-p="full">Full 2013–2024</button>
+        <button class="pill" data-p="covid">COVID crash</button>
+        <button class="pill" data-p="bear2022">2022 bear</button>
+      </div>
+    </div>
+    <div class="dbody">
+      <div class="rail">
+        <h4>Size bubbles by</h4>
+        <div class="seg" id="metric">
+          <button data-m="sharpe" class="on">Sharpe</button>
+          <button data-m="ret">Return</button>
+          <button data-m="vol">Risk</button>
+        </div>
+        <h4>Time range</h4>
+        <div class="range">
+          <div class="lab"><span id="d0">Jan 2013</span><span id="d1">Dec 2024</span></div>
+          <div class="slot">
+            <div class="track"></div><div class="fill" id="fill"></div>
+            <input type="range" id="r0" min="0" value="0">
+            <input type="range" id="r1" min="0" value="100">
+          </div>
+          <button class="playbtn" id="play">▶ Play by year</button>
+          <div class="scrub" id="scrub"><input type="range" id="yscrub" min="0" value="0" step="1"><div class="slab"><span>Scrub by year</span><b id="yscrublab">—</b></div></div>
+          <div class="story" id="story">Press play to watch every sector move through 2013–2024, one year at a time.</div>
+        </div>
+        <h4>Sectors</h4>
+        <div id="checks"></div>
+      </div>
+      <div class="main">
+        <div class="ct">Risk vs. return by sector</div>
+        <div class="cs" id="scsub">Each bubble is a sector · size = Sharpe · click to select</div>
+        <svg id="scatter" viewBox="0 0 720 360" style="width:100%;height:auto"></svg>
+        <div class="sizekey" id="sizekey"></div>
+        <div class="divmeter" id="divmeter"></div>
+        <div class="block">
+          <div class="ct">Sector leadership rotation</div>
+          <div class="cs">Annual rank 2019–2024 · green = led the year, red = lagged · hover for rank</div>
+          <svg id="rot" viewBox="0 0 720 230" style="width:100%;height:auto"></svg>
+        </div>
+      </div>
+      <div class="detail" id="detail"></div>
+    </div>
+  </div>
+  <p class="credit">Return and volatility are annualized over the selected window; Sharpe ratio = annualized return ÷ annualized volatility (risk-free rate assumed 0). Two ETFs launched mid-sample (Real Estate 2015, Comm. Svcs 2018) and appear once they have data.</p>
+</div></section>
+
+<!-- INSIGHTS -->
+<section id="insights"><div class="wrap">
+  <div class="kicker">What the data shows</div>
+  <h2>Three insights the tool is built around</h2>
+  <div class="grid3" style="margin-top:16px">
+    <div class="card"><div class="tag" style="background:#e8f0ff;color:var(--blue)">01</div><h3>Risk-adjusted ≠ raw return</h3><p class="muted">Consumer Staples returned only ~10% a year but beats Financials and Comm. Svcs (~12–13%) on Sharpe — the sector that paid best <i>for its risk</i> isn't the one that returned most. The scatter makes that trade-off visible.</p></div>
+    <div class="card"><div class="tag" style="background:#fff2d9;color:#9a7311">02</div><h3>Leadership rotates hard</h3><p class="muted">Energy ran dead-last (#11) in 2020, jumped to #1 in 2021–22, then fell back to #9. No sector stays on top, which is why the rotation heatmap is a core view.</p></div>
+    <div class="card"><div class="tag" style="background:#fde8e3;color:#b23c27">03</div><h3>Diversification breaks in crises</h3><p class="muted">In the COVID window, average cross-sector correlation jumped from ~0.65 to ~0.88 — sectors that normally move apart fell together. The stress-period presets let you see exactly that.</p></div>
+  </div>
+  <p style="margin-top:18px"><b>Use case.</b> An investor deciding where to allocate can, in under a minute: find the best risk-adjusted sector over their own time horizon, check how it behaved in the last two downturns, and see whether today's leader has historically stayed on top.</p>
+</div></section>
+
+<!-- PROCESS / ITERATION -->
+<section id="process"><div class="wrap">
+  <div class="kicker">Design process</div>
+  <h2>How the design evolved</h2>
+  <p class="lead" style="margin-bottom:18px">Each iteration tested a hypothesis and was rejected for a specific reason — which pointed to the next.</p>
+  <div class="grid3">
+    <div class="card"><div class="tag">Iteration 1 · low-fi</div><h3>One sector at a time</h3><p class="muted"><b>Hypothesis:</b> showing a single sector's return clearly lets a user judge it. <b>Rejected:</b> you can't compare, and there's no sense of risk.</p></div>
+    <div class="card"><div class="tag">Iteration 2 · mid-fi</div><h3>All sectors overlaid</h3><p class="muted"><b>Hypothesis:</b> putting all 11 on one line chart lets you compare directly. <b>Rejected:</b> eleven lines are a spaghetti chart, and it still only shows return.</p></div>
+    <div class="card"><div class="tag" style="background:#e3f6ec;color:#0c7a4f">Iteration 3 · the build</div><h3>Linked risk-return dashboard</h3><p class="muted"><b>Hypothesis:</b> encode risk &amp; return by position and Sharpe by bubble size and people can judge risk-adjusted performance at a glance. This is the current tool.</p></div>
+  </div>
+</div></section>
+
+<!-- TESTING -->
+<section id="testing"><div class="wrap">
+  <div class="kicker">Usability testing</div>
+  <h2>What testing changed</h2>
+  <p class="lead" style="margin-bottom:18px">I ran a moderated, think-aloud usability study with <b>three participants</b> (a beginner, an intermediate investor, and an analyst), each ~25 minutes on the live prototype. They ran the same task set; I observed rather than interviewed. Three findings were unanimous — and each became a change you can see in the dashboard above.</p>
+  <div class="grid2">
+    <div class="card"><h3>① Add a custom date range <span style="color:var(--grn);font-size:12px">· done</span></h3><p class="muted"><b>Finding:</b> all three tried to set their own start date (e.g. "since 2020") and were blocked by the three fixed presets. <b>Change:</b> added the time-range slider — any window now recomputes the whole view.</p></div>
+    <div class="card"><h3>② Year-by-year returns on click <span style="color:var(--grn);font-size:12px">· done</span></h3><p class="muted"><b>Finding:</b> every participant clicked a sector expecting to see its individual years, but the panel only showed the best/worst. <b>Change:</b> the detail panel now lists each calendar-year return as a bar.</p></div>
+    <div class="card"><h3>③ Explain the bubble size <span style="color:var(--grn);font-size:12px">· done</span></h3><p class="muted"><b>Finding:</b> the beginner read "size = Sharpe" and asked "what's Sharpe?" — the label named the metric without saying what a bigger bubble means. <b>Change:</b> a plain-language caption under the chart, plus "← safer / riskier →" axis labels.</p></div>
+    <div class="card"><h3>Still on the list</h3><p class="muted">Documented preset dates and a short methodology note (an analyst flagged a figure that looked inconsistent across windows). Prioritised with MoSCoW — these are the next "should" items.</p></div>
+  </div>
+</div></section>
+
+<!-- ABOUT / TOOLS -->
+<section id="about"><div class="wrap">
+  <div class="kicker">About</div>
+  <h2>Team, tools &amp; data</h2>
+  <div class="grid2" style="margin-top:14px">
+    <div class="card">
+      <h3>Why these tools</h3>
+      <p class="muted">Data was prepared in <b>Python / pandas</b> (returns, volatility, Sharpe, annual ranks). I iterated the design in <b>Altair / Vega-Lite</b> — fast to prototype and the right level of abstraction for exploring encodings. The deployed dashboard is a lightweight, self-contained build in <b>vanilla JavaScript + SVG</b>: I chose it for the final because the custom date-range slider has to <i>recompute</i> annualized return, volatility, and Sharpe over any window instantly in the browser, with no server and no heavy dependencies — something a declarative Vega spec can't do as cleanly.</p>
+    </div>
+    <div class="card">
+      <h3>Data source</h3>
+      <p class="muted">11 SPDR sector ETFs — XLK, XLV, XLF, XLY, XLP, XLE, XLI, XLB, XLU, XLRE, XLC — daily adjusted-close prices, Jan 2013 – Dec 2024, retrieved via the <a href="https://pypi.org/project/yfinance/" target="_blank" rel="noopener">yfinance</a> Python library. All metrics are derived from these prices.</p>
+      <h3 style="margin-top:12px">Team</h3>
+      <p class="muted">Khadija Arslan — solo project (design, data, build, and usability testing).</p>
+    </div>
+  </div>
+  <footer>
+    <div><b>SectorScope</b> — W209 Information Visualization final project.</div>
+    <div class="credit">Built with Python, Altair/Vega-Lite (prototyping), and vanilla JS + SVG (deployed dashboard). Market data via yfinance. Not investment advice.</div>
+  </footer>
+</div></section>
+
+<div class="tip" id="tip"></div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body></html>
